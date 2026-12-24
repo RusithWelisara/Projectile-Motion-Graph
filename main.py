@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
+from matplotlib.widgets import Slider
 
 #region Details
 
@@ -100,6 +101,36 @@ ax3.plot(t, distance, "--", color="green")
 distance_graph, = ax3.plot([], [], "ro", markersize=8)
 
 #endregion
+
+#region Sliders
+
+# velocity slider
+
+ax_velocity = plt.axes([0.20, 0.12, 0.65, 0.03])
+
+velocity_slider = Slider(
+    ax_velocity,
+    "Velocity (m/s)",
+    1,
+    100,
+    valinit = v
+)
+
+# angle slider
+
+ax_angel = plt.axes([0.20, 0.06, 0.65, 0.03])
+
+angel_slider = Slider(
+    ax_angel,
+    "Angel (degrees)",
+    1,
+    89,
+    valinit = theta
+)
+
+#endregion
+
+#region animation
 
 def update(frame):
     projectile.set_data([x[frame]], [y[frame]])
