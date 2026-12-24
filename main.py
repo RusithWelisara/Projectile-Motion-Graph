@@ -64,7 +64,7 @@ ax1.set_title('Projectile Motion')
 
 ax1.grid()
 
-ax1.plot(x, y, "--", color="green")
+trajectory, = ax1.plot(x, y, "--", color="green")
 
 projectile, = ax1.plot([], [], "ro", markersize=5)
 
@@ -80,7 +80,7 @@ ax2.set_title('VT Graph')
 
 ax2.grid()
 
-ax2.plot(t, current_v, "--", color="green")
+velocity_line, = ax2.plot(t, current_v, "--", color="green")
 
 vgraph, = ax2.plot([], [], "ro", markersize=8)
 
@@ -96,7 +96,7 @@ ax3.set_title('Total Distance Travelled')
 
 ax3.grid()
 
-ax3.plot(t, distance, "--", color="green")
+distance_line, = ax3.plot(t, distance, "--", color="green")
 
 distance_graph, = ax3.plot([], [], "ro", markersize=8)
 
@@ -118,10 +118,10 @@ velocity_slider = Slider(
 
 # angle slider
 
-ax_angel = plt.axes([0.20, 0.06, 0.65, 0.03])
+ax_angle = plt.axes([0.20, 0.06, 0.65, 0.03])
 
-angel_slider = Slider(
-    ax_angel,
+angle_slider = Slider(
+    ax_angle,
     "Angel (degrees)",
     1,
     89,
@@ -130,9 +130,54 @@ angel_slider = Slider(
 
 #endregion
 
+#region Update_Simulation
+
+def update_simulation(val):
+
+    v = velocity_slider.val
+    theta = angle_slider.val
+
+    # Recalculate projectile motion
+    t, x, y, current_v, distance = calculate(v, theta)
+
+    data["values"] = (t, x, y, current_v, distance)
+
+    # Update projectile trajectory
+    trajectory.set_data(x, y)
+
+    ax1.set_xlim(0, max(x) + 5)
+    ax1.set_ylim(0, max(y) + 5)
+
+    # Update velocity graph
+    velocity_line.set_data(t, current_v)
+
+    ax2.set_xlim(0, max(t) + 0.1)
+    ax2.set_ylim(0, max(current_v) + 5)
+
+    # Update distance graph
+    distance_line.set_data(t, distance)
+
+    ax3.set_xlim(0, max(t) + 0.1)
+    ax3.set_ylim(0, max(distance) + 5)
+
+    # Reset animation markers
+    projectile.set_data([x[0]], [y[0]])
+    vgraph.set_data([t[0]], [current_v[0]])
+    distance_graph.set_data([t[0]], [distance[0]])
+
+    fig.canvas.draw_idle()
+
+
+velocity_slider.on_changed(update_simulation)
+angle_slider.on_changed(update_simulation)
+
+#endregion
+
 #region animation
 
 def update(frame):
+    t, x, y, current_v, distance = data["values"]
+    
     projectile.set_data([x[frame]], [y[frame]])
 
     vgraph.set_data(
